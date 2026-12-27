@@ -29,25 +29,25 @@ Tip: here you can find more options for your writer:
 
 ```golang
 type WriterConfig struct {
-	AutoCreateTopic bool          `json:"autoCreateTopic"`
-	ConnectLogger   bool          `json:"connectLogger"`
-	MaxAttempts     int           `json:"maxAttempts"`
-	BatchSize       int           `json:"batchSize"`
-	BatchBytes      int           `json:"batchBytes"`
-	RequiredAcks    int           `json:"requiredAcks"`
-	Topic           string        `json:"topic"`
-	Balancer        string        `json:"balancer"`
-	Compression     string        `json:"compression"`
-	Brokers         []string      `json:"brokers"`
-	BatchTimeout    time.Duration `json:"batchTimeout"`
-	ReadTimeout     time.Duration `json:"readTimeout"`
-	WriteTimeout    time.Duration `json:"writeTimeout"`
-	SASL            SASLConfig    `json:"sasl"`
-	TLS             TLSConfig     `json:"tls"`
+	AutoCreateTopic bool       `json:"autoCreateTopic"`
+	ConnectLogger   bool       `json:"connectLogger"`
+	MaxAttempts     int        `json:"maxAttempts"`
+	BatchSize       int        `json:"batchSize"`
+	BatchBytes      int        `json:"batchBytes"`
+	RequiredAcks    int        `json:"requiredAcks"`
+	Topic           string     `json:"topic"`
+	Balancer        string     `json:"balancer"`
+	Compression     string     `json:"compression"`
+	Brokers         []string   `json:"brokers"`
+	BatchTimeout    Duration   `json:"batchTimeout"`
+	ReadTimeout     Duration   `json:"readTimeout"`
+	WriteTimeout    Duration   `json:"writeTimeout"`
+	SASL            SASLConfig `json:"sasl"`
+	TLS             TLSConfig  `json:"tls"`
 }
 ```
 
-All the parameters are named following the camelCase notation style.
+All the parameters are named following the camelCase notation style. Duration fields accept a string such as `"10s"`, or a number of nanoseconds.
 
 ### Manage multiple writers for various topics
 

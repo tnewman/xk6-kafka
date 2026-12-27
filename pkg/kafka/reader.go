@@ -95,6 +95,9 @@ func (d *Duration) UnmarshalJSON(b []byte) error {
 	}
 
 	switch value := v.(type) {
+	case nil:
+		// Leave the default, as encoding/json does for a plain time.Duration.
+		return nil
 	case float64:
 		d.Duration = time.Duration(value)
 		return nil

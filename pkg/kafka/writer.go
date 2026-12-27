@@ -69,7 +69,9 @@ func (c *WriterConfig) Parse(m map[string]any, runtime *sobek.Runtime) error {
 		}
 	}
 
-	decodeArgumentMap(runtime, m, &c, "writer config")
+	// encoding/json cannot encode a function balancer, and it is already copied above.
+	delete(m, "balancer")
+	decodeArgumentMap(runtime, m, c, "writer config")
 
 	if c.Balancer != "" {
 		if _, ok := supportedBalancers[c.Balancer]; !ok {
@@ -121,7 +123,7 @@ func (k *Kafka) compatProducerClass(call sobek.ConstructorCall) *sobek.Object {
 
 	err := writerConfig.Parse(writerConfigParams, runtime)
 	if err != nil {
-		common.Throw(runtime, err)
+		throwConfigError(runtime, newInvalidConfigError("writer config", err))
 	}
 
 	if err := validateConfluentWriterCompatibility(&writerConfig); err != nil {

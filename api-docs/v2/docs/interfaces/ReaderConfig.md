@@ -110,7 +110,7 @@ Defined in: [index.d.ts:202](https://github.com/mostafa/xk6-kafka/blob/main/api-
 
 ### maxWait
 
-> **maxWait**: `string`
+> **maxWait**: `string` \| `number`
 
 Defined in: [index.d.ts:204](https://github.com/mostafa/xk6-kafka/blob/main/api-docs/v2/index.d.ts#L204)
 

@@ -119,6 +119,63 @@ func TestWriterClassRejectsBalancerOnConfluentCompatibilityPath(t *testing.T) {
 	}, "Writer balancer configuration is not supported on the Confluent compatibility path.")
 }
 
+func TestWriterClassRejectsFunctionBalancerOnConfluentCompatibilityPath(t *testing.T) {
+	test := getTestModuleInstance(t)
+
+	config, err := test.rt.RunString(`({
+		brokers: ["localhost:9092"],
+		topic: "test-topic",
+		balancer: function (key, partitionCount) { return 0; },
+	})`)
+	require.NoError(t, err)
+
+	// Reaching the compatibility check proves that the config was decoded.
+	requireGoErrorMessage(t, func() {
+		test.module.writerClass(sobek.ConstructorCall{
+			Arguments: []sobek.Value{config},
+		})
+	}, "Writer balancer configuration is not supported on the Confluent compatibility path.")
+}
+
+func TestWriterClassRejectsUnknownBalancer(t *testing.T) {
+	test := getTestModuleInstance(t)
+
+	requireGoErrorMessage(t, func() {
+		test.module.writerClass(sobek.ConstructorCall{
+			Arguments: []sobek.Value{test.rt.ToValue(map[string]any{
+				"brokers":  []string{"localhost:9092"},
+				"topic":    "test-topic",
+				"balancer": "unknown_balancer_name",
+			})},
+		})
+	}, `Invalid writer config, OriginalError: unknown balancer "unknown_balancer_name"`)
+}
+
+func TestClientClassesAcceptUndefinedDurations(t *testing.T) {
+	test := getTestModuleInstance(t)
+
+	config, err := test.rt.RunString(`({
+		brokers: ["localhost:9092"],
+		topic: "test-topic",
+		batchTimeout: undefined,
+		sessionTimeout: null,
+	})`)
+	require.NoError(t, err)
+
+	for name, class := range map[string]func(sobek.ConstructorCall) *sobek.Object{
+		"writer": test.module.writerClass,
+		"reader": test.module.readerClass,
+	} {
+		assert.NotPanics(t, func() {
+			client := class(sobek.ConstructorCall{Arguments: []sobek.Value{config}})
+			closeClient, ok := sobek.AssertFunction(client.Get("close"))
+			require.True(t, ok)
+			_, err := closeClient(sobek.Undefined())
+			require.NoError(t, err)
+		}, name)
+	}
+}
+
 func TestSchemaRegistryClientClassRejectsMissingURL(t *testing.T) {
 	test := getTestModuleInstance(t)
 

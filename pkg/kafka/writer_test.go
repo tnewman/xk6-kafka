@@ -380,6 +380,20 @@ func TestWriterConfigParse(t *testing.T) {
 		}, writerConfig)
 	})
 
+	t.Run("config with string durations", func(t *testing.T) {
+		var writerConfig WriterConfig
+		require.NoError(t, writerConfig.Parse(map[string]any{
+			"brokers":      []string{"localhost:9092"},
+			"topic":        "test-topic",
+			"batchTimeout": "10s",
+			"readTimeout":  "30s",
+			"writeTimeout": "1m",
+		}, sobek.New()))
+		assert.Equal(t, 10*time.Second, writerConfig.BatchTimeout.Duration)
+		assert.Equal(t, 30*time.Second, writerConfig.ReadTimeout.Duration)
+		assert.Equal(t, time.Minute, writerConfig.WriteTimeout.Duration)
+	})
+
 	t.Run("config with string balancer", func(t *testing.T) {
 		var writerConfig WriterConfig
 		m := map[string]any{

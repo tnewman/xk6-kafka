@@ -201,7 +201,7 @@ export interface ReaderConfig {
   minBytes: number;
   maxBytes: number;
   readBatchTimeout: number | string;
-  maxWait: string;
+  maxWait: number | string;
   readLagInterval: number | string;
   groupBalancers: GROUP_BALANCERS[];
   heartbeatInterval: number | string;

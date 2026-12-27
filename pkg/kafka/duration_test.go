@@ -39,6 +39,15 @@ func TestDurationUnmarshalNumber(t *testing.T) {
 	require.Equal(t, time.Duration(42), d.Duration)
 }
 
+func TestDurationUnmarshalNull(t *testing.T) {
+	t.Parallel()
+	d := Duration{Duration: time.Second}
+
+	err := d.UnmarshalJSON([]byte(`null`))
+	require.NoError(t, err)
+	require.Equal(t, time.Second, d.Duration)
+}
+
 func TestDurationUnmarshalJSONErrors(t *testing.T) {
 	t.Parallel()
 	var d Duration
@@ -47,4 +56,7 @@ func TestDurationUnmarshalJSONErrors(t *testing.T) {
 
 	err = d.UnmarshalJSON([]byte(`"not-a-valid-duration"`))
 	require.Error(t, err)
+
+	err = d.UnmarshalJSON([]byte(`true`))
+	require.ErrorIs(t, err, ErrInvalidDuration)
 }
